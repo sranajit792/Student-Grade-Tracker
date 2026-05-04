@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Grade Tracker</title>
+
+  <!-- using google fonts, poppins looks clean -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+
+  <style>
+
+    /* basic reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #0f1117;
+      color: #dde1f0;
+      min-height: 100vh;
+    }
+
+    /* header at top */
+    .header {
+      text-align: center;
+      padding: 38px 20px 18px 20px;
+    }
+
+    .header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #7c73f5;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      font-size: 0.88rem;
+      color: #7b84b8;
+    }
+
+    /* center everything */
+    .wrapper {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 10px 16px 60px 16px;
+    }
+
+    /* 4 stat boxes */
+    .stats-section {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: #181c2e;
+      border: 1px solid #252d55;
+      border-radius: 12px;
+      padding: 16px 14px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-box .num {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .stat-box .lbl {
+      font-size: 0.68rem;
+      color: #7b84b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 3px;
+    }
+
+    /* each stat has a different color */
+    .stat-box:nth-child(1) .num { color: #7c73f5; }
+    .stat-box:nth-child(2) .num { color: #3ecf8e; }
+    .stat-box:nth-child(3) .num { color: #f0c93a; }
+    .stat-box:nth-child(4) .num { color: #f26a7a; }
+
+    /* small progress bar inside stat box */
+    .bar-track {
+      height: 4px;
+      background: #252d55;
+      border-radius: 4px;
+      margin-top: 8px;
+    }
+
+    .bar-fill {
+      height: 4px;
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* form to add student */
+    .form-section {
+      background: #181c2e;
+      border: 1px solid #252d55;
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .form-section h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #7c73f5;
+      margin-bottom: 14px;
+    }
+
+    /* 3 inputs and button side by side */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.7rem;
+      color: #7b84b8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: #1e2340;
+      border: 1.5px solid #252d55;
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: #dde1f0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #7c73f5;
+      box-shadow: 0 0 0 2px rgba(124,115,245,0.14);
+    }
+
+    .btn-add {
+      background: #7c73f5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 20px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      height: 40px;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.15s;
+    }
+
+    .btn-add:hover {
+      background: #6a61e0;
+      transform: translateY(-1px);
+    }
+
+    /* search and filter */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 13px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-row input {
+      flex: 1;
+      min-width: 170px;
+      background: #181c2e;
+      border: 1.5px solid #252d55;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #dde1f0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .filter-row input:focus {
+      border-color: #7c73f5;
+    }
+
+    .filter-row select {
+      background: #181c2e;
+      border: 1.5px solid #252d55;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #dde1f0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.84rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: 1.5px solid #f26a7a;
+      color: #f26a7a;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-clear:hover {
+      background: rgba(242,106,122,0.1);
+    }
+
+    /* table */
+    .table-section {
+      background: #181c2e;
+      border: 1px solid #252d55;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: #1e2340;
+    }
+
+    thead th {
+      padding: 12px 15px;
+      text-align: left;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7b84b8;
+      font-weight: 600;
+    }
+
+    tbody tr {
+      border-top: 1px solid #252d55;
+      transition: background 0.12s;
+    }
+
+    tbody tr:hover {
+      background: #1e2340;
+    }
+
+    tbody td {
+      padding: 12px 15px;
+      font-size: 0.84rem;
+    }
+
+    /* grade badge colors */
+    .grade-tag {
+      display: inline-block;
+      padding: 2px 11px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .g-A { background: rgba(62,207,142,0.14); color: #3ecf8e; border: 1px solid rgba(62,207,142,0.28); }
+    .g-B { background: rgba(124,115,245,0.14); color: #7c73f5; border: 1px solid rgba(124,115,245,0.28); }
+    .g-C { background: rgba(240,201,58,0.14);  color: #f0c93a; border: 1px solid rgba(240,201,58,0.28); }
+    .g-D { background: rgba(255,165,0,0.12);   color: #ffa500; border: 1px solid rgba(255,165,0,0.28); }
+    .g-F { background: rgba(242,106,122,0.14); color: #f26a7a; border: 1px solid rgba(242,106,122,0.28); }
+
+    .marks-val {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .btn-del {
+      background: transparent;
+      border: 1px solid rgba(242,106,122,0.35);
+      color: #f26a7a;
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: 'Poppins', sans-serif;
+      transition: background 0.12s;
+    }
+
+    .btn-del:hover {
+      background: rgba(242,106,122,0.1);
+    }
+
+    /* shown when no students */
+    .no-data {
+      text-align: center;
+      padding: 40px 20px;
+      color: #7b84b8;
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .no-data .icon {
+      font-size: 2.4rem;
+      margin-bottom: 10px;
+    }
+
+    /* bottom right popup */
+    #notif-box {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e2340;
+      color: #dde1f0;
+      border: 1px solid #7c73f5;
+      padding: 11px 17px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: all 0.3s ease;
+      z-index: 99;
+    }
+
+    #notif-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* mobile */
+    @media (max-width: 620px) {
+      .stats-section { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .header h1 { font-size: 1.45rem; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>📚 Student Grade Tracker</h1>
+    <p>Add student marks and track performance. Data is saved in your browser automatically.</p>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- 4 stat cards -->
+    <div class="stats-section">
+      <div class="stat-box">
+        <div class="num" id="stat-total">0</div>
+        <div class="lbl">Total Students</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-avg">--</div>
+        <div class="lbl">Average Marks</div>
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-avg" style="background:#3ecf8e"></div>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-highest">--</div>
+        <div class="lbl">Highest Marks</div>
+      </div>
+      <div class="stat-box">
+        <div class="num" id="stat-pass">--</div>
+        <div class="lbl">Pass Rate</div>
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-pass" style="background:#f26a7a"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- add student form -->
+    <div class="form-section">
+      <h2>+ Add Student Record</h2>
+      <div class="form-row">
+        <div class="input-group">
+          <label>Student Name</label>
+          <input type="text" id="inp-name" placeholder="e.g. Rohit Kumar" />
+        </div>
+        <div class="input-group">
+          <label>Subject</label>
+          <input type="text" id="inp-subject" placeholder="e.g. Mathematics" />
+        </div>
+        <div class="input-group">
+          <label>Marks (out of 100)</label>
+          <input type="number" id="inp-marks" placeholder="e.g. 78" min="0" max="100" />
+        </div>
+        <div>
+          <button class="btn-add" onclick="addStudent()">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- search + filter + clear -->
+    <div class="filter-row">
+      <input type="text" id="search-inp" placeholder="🔍 Search by name or subject..." oninput="renderTable()" />
+      <select id="grade-filter" onchange="renderTable()">
+        <option value="">All Grades</option>
+        <option value="A">Grade A  (90 - 100)</option>
+        <option value="B">Grade B  (75 - 89)</option>
+        <option value="C">Grade C  (60 - 74)</option>
+        <option value="D">Grade D  (40 - 59)</option>
+        <option value="F">Grade F  (Below 40)</option>
+      </select>
+      <button class="btn-clear" onclick="clearAll()">Clear All</button>
+    </div>
+
+    <!-- student records table -->
+    <div class="table-section">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student Name</th>
+            <th>Subject</th>
+            <th>Marks</th>
+            <th>Grade</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+      <div class="no-data" id="no-data">
+        <div class="icon">🎓</div>
+        No records yet. Add a student using the form above!
+      </div>
+    </div>
+
+  </div>
+
+  <!-- notification popup -->
+  <div id="notif-box"></div>
+
+<script>
+
+  // localStorage key to save data
+  var DATA_KEY = 'studentGradeData';
+
+  // load data when page opens
+  var students = loadData();
+
+  // load from localStorage
+  function loadData() {
+    var raw = localStorage.getItem(DATA_KEY);
+    if (raw) {
+      return JSON.parse(raw);
+    }
+    return [];
+  }
+
+  // save to localStorage
+  function saveData() {
+    localStorage.setItem(DATA_KEY, JSON.stringify(students));
+  }
+
+  // grade logic based on marks
+  function getGrade(marks) {
+    if (marks >= 90) return 'A';
+    else if (marks >= 75) return 'B';
+    else if (marks >= 60) return 'C';
+    else if (marks >= 40) return 'D';
+    else return 'F';
+  }
+
+  // called when Add button is clicked
+  function addStudent() {
+    var name    = document.getElementById('inp-name').value.trim();
+    var subject = document.getElementById('inp-subject').value.trim();
+    var marksStr = document.getElementById('inp-marks').value.trim();
+    var marks   = Number(marksStr);
+
+    // check if fields are empty
+    if (name == '' || subject == '') {
+      showNotif('Please enter name and subject!');
+      return;
+    }
+
+    // check marks is valid number
+    if (marksStr == '' || isNaN(marks) || marks < 0 || marks > 100) {
+      showNotif('Enter valid marks between 0 and 100!');
+      return;
+    }
+
+    // make a student object
+    var student = {
+      id: Date.now(),
+      name: name,
+      subject: subject,
+      marks: marks,
+      grade: getGrade(marks),
+      date: new Date().toLocaleDateString('en-IN')
+    };
+
+    // push and save
+    students.push(student);
+    saveData();
+
+    // update UI
+    renderTable();
+    updateStats();
+    showNotif(name + ' added!');
+
+    // clear inputs after adding
+    document.getElementById('inp-name').value = '';
+    document.getElementById('inp-subject').value = '';
+    document.getElementById('inp-marks').value = '';
+    document.getElementById('inp-name').focus();
+  }
+
+  // delete one student by id
+  function removeStudent(id) {
+    var updated = [];
+    for (var i = 0; i < students.length; i++) {
+      if (students[i].id != id) {
+        updated.push(students[i]);
+      }
+    }
+    students = updated;
+    saveData();
+    renderTable();
+    updateStats();
+    showNotif('Record deleted.');
+  }
+
+  // delete all records
+  function clearAll() {
+    if (students.length == 0) {
+      showNotif('No records to clear!');
+      return;
+    }
+    var confirm_del = confirm('Delete all student records?');
+    if (!confirm_del) return;
+
+    students = [];
+    saveData();
+    renderTable();
+    updateStats();
+    showNotif('All records cleared.');
+  }
+
+  // build the table rows
+  function renderTable() {
+    var searchText  = document.getElementById('search-inp').value.toLowerCase();
+    var gradeFilter = document.getElementById('grade-filter').value;
+
+    // filter list
+    var filtered = [];
+    for (var i = 0; i < students.length; i++) {
+      var s = students[i];
+      var matchName    = s.name.toLowerCase().indexOf(searchText) != -1;
+      var matchSubject = s.subject.toLowerCase().indexOf(searchText) != -1;
+      var matchGrade   = (gradeFilter == '') ? true : (s.grade == gradeFilter);
+
+      if ((matchName || matchSubject) && matchGrade) {
+        filtered.push(s);
+      }
+    }
+
+    var tbody  = document.getElementById('tbl-body');
+    var noData = document.getElementById('no-data');
+
+    if (filtered.length == 0) {
+      tbody.innerHTML = '';
+      noData.style.display = 'block';
+      return;
+    }
+
+    noData.style.display = 'none';
+
+    // build rows as string
+    var html = '';
+    for (var j = 0; j < filtered.length; j++) {
+      var r = filtered[j];
+      html += '<tr>';
+      html += '<td style="color:#7b84b8;font-family:monospace;font-size:0.78rem">' + (j + 1) + '</td>';
+      html += '<td><strong>' + escapeHtml(r.name) + '</strong></td>';
+      html += '<td>' + escapeHtml(r.subject) + '</td>';
+      html += '<td class="marks-val">' + r.marks + '<span style="color:#7b84b8;font-size:0.75rem">/100</span></td>';
+      html += '<td><span class="grade-tag g-' + r.grade + '">' + r.grade + '</span></td>';
+      html += '<td style="color:#7b84b8;font-size:0.8rem">' + r.date + '</td>';
+      html += '<td><button class="btn-del" onclick="removeStudent(' + r.id + ')">Remove</button></td>';
+      html += '</tr>';
+    }
+
+    tbody.innerHTML = html;
+  }
+
+  // update 4 stat boxes
+  function updateStats() {
+    var n = students.length;
+    document.getElementById('stat-total').textContent = n;
+
+    if (n == 0) {
+      document.getElementById('stat-avg').textContent     = '--';
+      document.getElementById('stat-highest').textContent = '--';
+      document.getElementById('stat-pass').textContent    = '--';
+      document.getElementById('bar-avg').style.width      = '0%';
+      document.getElementById('bar-pass').style.width     = '0%';
+      return;
+    }
+
+    var sum      = 0;
+    var highest  = 0;
+    var passed   = 0;
+
+    for (var i = 0; i < students.length; i++) {
+      sum += students[i].marks;
+      if (students[i].marks > highest) highest = students[i].marks;
+      if (students[i].marks >= 40) passed++;
+    }
+
+    var avg      = Math.round(sum / n);
+    var passRate = Math.round((passed / n) * 100);
+
+    document.getElementById('stat-avg').textContent     = avg;
+    document.getElementById('stat-highest').textContent = highest;
+    document.getElementById('stat-pass').textContent    = passRate + '%';
+    document.getElementById('bar-avg').style.width      = avg + '%';
+    document.getElementById('bar-pass').style.width     = passRate + '%';
+  }
+
+  // show notification at bottom right
+  var notifTimer;
+  function showNotif(msg) {
+    var box = document.getElementById('notif-box');
+    box.textContent = msg;
+    box.classList.add('show');
+    clearTimeout(notifTimer);
+    notifTimer = setTimeout(function() {
+      box.classList.remove('show');
+    }, 2500);
+  }
+
+  // escape html to avoid issues
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  // press enter to add student
+  document.addEventListener('keydown', function(e) {
+    if (e.key == 'Enter') {
+      addStudent();
+    }
+  });
+
+  // initialize on load
+  renderTable();
+  updateStats();
+
+</script>
+</body>
+</html>
